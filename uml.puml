@@ -1,0 +1,71 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+interface ITakipEdilebilir {
+  + DurumGuncelle(yeniDurum: string): bool
+  + DurumGoster(): void
+  + TeslimEt(): bool
+}
+
+abstract class Kargo {
+  + {static} DurumOlusturuldu: string
+  + {static} DurumSubede: string
+  + {static} DurumTransferMerkezinde: string
+  + {static} DurumDagitimaCikti: string
+  + {static} DurumTeslimEdildi: string
+  + TakipNumarasi: string <<get>>
+  + GondericiAdi: string <<get/set>>
+  + AliciAdi: string <<get/set>>
+  + AliciAdresi: string <<get/set>>
+  + Agirlik: double <<get/set>>
+  + Mesafe: double <<get/set>>
+  + Durum: string <<get/private set>>
+  + {abstract} UcretHesapla(): double
+  + BilgileriGoster(): void
+  + DurumGuncelle(yeniDurum: string): bool
+  + DurumGoster(): void
+  + TeslimEt(): bool
+}
+
+class StandartKargo {
+  + UcretHesapla(): double
+  + BilgileriGoster(): void
+}
+
+class HizliKargo {
+  + UcretHesapla(): double
+  + BilgileriGoster(): void
+}
+
+class HassasKargo {
+  + UrunAciklamasi: string <<get/set>>
+  + UcretHesapla(): double
+  + BilgileriGoster(): void
+}
+
+class Kurye {
+  - _kargolar: List<Kargo>
+  + KuryeNo: string <<get>>
+  + AdSoyad: string <<get/set>>
+  + HizmetBolgesi: string <<get/set>>
+  + MaksimumKapasite: int <<get/set>>
+  + Kargolar: IReadOnlyList<Kargo> <<get>>
+  + KargoyaSahipMi(takipNumarasi: string): bool
+  + KargoEkle(kargo: Kargo): bool
+  + KargoCikar(takipNumarasi: string): bool
+  + BilgileriGoster(): void
+  + KargolariListele(): void
+}
+
+class Program {
+  + {static} Main(): void
+}
+
+ITakipEdilebilir <|.. Kargo
+Kargo <|-- StandartKargo
+Kargo <|-- HizliKargo
+Kargo <|-- HassasKargo
+Kurye "0..1" o-- "0..*" Kargo : sorumlu oldugu kargolar
+Program ..> Kargo : yonetir (List<Kargo>)
+Program ..> Kurye : yonetir (List<Kurye>)
+@enduml
